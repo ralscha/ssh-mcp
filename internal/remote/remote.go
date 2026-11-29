@@ -48,16 +48,18 @@ type CommandResult struct {
 // ConnectionInfo reports lazily-established connection state without exposing
 // credentials or host-key material.
 type ConnectionInfo struct {
-	Profile      string     `json:"profile"`
-	Address      string     `json:"address"`
-	User         string     `json:"user"`
-	Status       string     `json:"status"`
-	ReadOnly     bool       `json:"readOnly"`
-	JumpOnly     bool       `json:"jumpOnly,omitempty"`
-	Active       int        `json:"activeChannels"`
-	ConnectedAt  *time.Time `json:"connectedAt,omitempty"`
-	LastActivity *time.Time `json:"lastActivity,omitempty"`
-	ProxyJump    string     `json:"proxyJump,omitempty"`
+	CommandTimeoutMS  int        `json:"commandTimeoutMs"`
+	TransferTimeoutMS int        `json:"transferTimeoutMs"`
+	Profile           string     `json:"profile"`
+	Address           string     `json:"address"`
+	User              string     `json:"user"`
+	Status            string     `json:"status"`
+	ReadOnly          bool       `json:"readOnly"`
+	JumpOnly          bool       `json:"jumpOnly,omitempty"`
+	Active            int        `json:"activeChannels"`
+	ConnectedAt       *time.Time `json:"connectedAt,omitempty"`
+	LastActivity      *time.Time `json:"lastActivity,omitempty"`
+	ProxyJump         string     `json:"proxyJump,omitempty"`
 }
 
 // FileInfo is a portable subset of remote file metadata.
@@ -135,7 +137,10 @@ func (m *Manager) ListConnections() []ConnectionInfo {
 	infos := make([]ConnectionInfo, 0, len(m.cfg.Profiles))
 	for i := range m.cfg.Profiles {
 		p := &m.cfg.Profiles[i]
-		infos = append(infos, m.connections[p.Name].info())
+		info := m.connections[p.Name].info()
+		info.CommandTimeoutMS = m.cfg.CommandTimeout(p)
+		info.TransferTimeoutMS = m.cfg.TransferTimeout(p)
+		infos = append(infos, info)
 	}
 	return infos
 }
